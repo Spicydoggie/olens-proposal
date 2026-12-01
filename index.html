@@ -82,7 +82,7 @@
 
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  body { margin: 0; overflow-x: hidden; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: var(--fs-body); line-height: var(--lh-body); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: var(--fs-body); line-height: var(--lh-body); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   a { color: inherit; }
   :focus-visible { outline: 2px solid #6b6bff; outline-offset: 2px; border-radius: 8px; }
   p { margin: 0 0 16px; max-width: 40em; }
@@ -1380,6 +1380,21 @@
   }, { threshold: 0.5 });
   io.observe(loop);
   window.addEventListener('beforeprint', finish);
+})();
+
+(function () {
+  // In-page links: scroll with script so it also works in iOS Safari and in-app browsers
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1), el = id && document.getElementById(id);
+    if (!el) return;
+    e.preventDefault();
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var y = el.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop) - 16;
+    try { window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); } catch (err) { window.scrollTo(0, y); }
+    try { history.replaceState(null, '', '#' + id); } catch (err) {}
+  });
 })();
 </script>
 </body>
